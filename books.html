@@ -1,2 +1,64 @@
 <!doctype html>
 <html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torino Reads — Books</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Torino Reads</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="places.html">Places</a>
+      <a aria-current="page" href="books.html">Books</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>Books to explore</h1>
+    <p>These are examples of the book records in the project dataset—not a live stock check.</p>
+
+    <section aria-labelledby="catalogue-heading">
+      <h2 id="catalogue-heading">Local catalogue</h2>
+      <div class="filters">
+        <label>Genre
+          <select id="genre-filter"><option value="all">All genres</option></select>
+        </label>
+        <label>Language
+          <select id="language-filter"><option value="all">All languages</option></select>
+        </label>
+      </div>
+      <section id="books-status" class="status" aria-live="polite">Loading books…</section>
+      <section id="books-list" class="card-grid" aria-label="Books"></section>
+    </section>
+
+    <section class="panel" aria-labelledby="api-heading">
+      <h2 id="api-heading">Search Open Library</h2>
+      <p>Search Open Library for general book information. Results may not describe availability in Torino.</p>
+      <form id="api-form">
+        <label for="api-query">Book title or author</label>
+        <div class="search-row">
+          <input id="api-query" type="search" required>
+          <button type="submit">Search</button>
+        </div>
+      </form>
+      <section id="api-status" class="status" aria-live="polite"></section>
+      <section id="api-results" class="card-grid" aria-label="Open Library search results"></section>
+      <p class="source-note">
+        API and book data: <a href="https://openlibrary.org/dev/docs/api/search">Open Library Search API</a>.
+        Verify its current data-use and attribution terms before publishing.
+      </p>
+    </section>
+  </main>
+
+  <footer><p>Torino Reads — a student project.</p></footer>
+</body>
+</html>
