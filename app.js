@@ -6,9 +6,21 @@ function text(value) {
   return String(value ?? "").trim();
 }
 
-function makeCard(title, lines, linkUrl, linkLabel = "Visit source") {
+function makeCard(title, lines, linkUrl, linkLabel = "Visit source", imageUrl = "", imageAlt = "") {
   const article = document.createElement("article");
   article.className = "card";
+
+  if (imageUrl) {
+    const img = document.createElement("img");
+    img.src = imageUrl;
+    img.alt = imageAlt || title;
+    img.loading = "lazy";
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Biblioteca_Reale_Torino_-_Salone.jpg/640px-Biblioteca_Reale_Torino_-_Salone.jpg";
+    };
+    article.append(img);
+  }
 
   const heading = document.createElement("h2");
   heading.textContent = title || "Untitled";
@@ -43,7 +55,7 @@ async function loadCsv() {
   }
 
   try {
-    const response = await fetch(CSV_URL);
+    const response = await fetch(`${CSV_URL}&t=${Date.now()}`);
     if (!response.ok) throw new Error("CSV request failed");
 
     const csvText = await response.text();
@@ -84,26 +96,16 @@ function renderPlaces() {
 
   status.textContent = `${places.length} place(s) shown.`;
 
-  places.forEach((place) => {
-    const kind = text(place.place_type);
-    const details = [
-      kind ? `Type: ${kind}` : "",
-      place.address ? `Address: ${text(place.address)}` : "",
-      kind.toLowerCase() === "bookshop"
-        ? `Independent: ${text(place.independent) || "Not listed"}`
-        : "",
-      kind.toLowerCase() === "bookshop"
-        ? `Online sales: ${text(place.online_sales) || "Not listed"}`
-        : ""
-    ];
-
-    list.append(makeCard(
-      text(place.name),
-      details,
-      text(place.website_url),
-      "Visit website"
-    ));
-  });
+places.forEach((place) => {
+  list.append(makeCard(
+    text(place.name),
+    [],
+    text(place.website_url),
+    "Visit website",
+    text(place.image_url),
+    text(place.image_description)
+  ));
+});
 }
 
 function fillFilter(select, values) {
@@ -208,33 +210,3 @@ document.querySelector("#language-filter")?.addEventListener("change", renderBoo
 document.querySelector("#api-form")?.addEventListener("submit", searchOpenLibrary);
 
 loadCsv();
-
-function renderPlaces() {
-  const list = document.querySelector("#places-list");
-  const status = document.querySelector("#places-status");
-  if (!list || !status) return;
-
-  const filter = document.querySelector("#place-filter")?.value || "all";
-  const places = allRows.filter((row) =>
-    text(row.place_id) && text(row.name) &&
-    (filter === "all" || text(row.place_type).toLowerCase() === filter)
-  );
-
-  list.replaceChildren();
-
-  if (!places.length) {
-    status.textContent = "No places match this filter.";
-    return;
-  }
-
-  status.textContent = `${places.length} place(s) shown.`;
-
-  places.forEach((place) => {
-    list.append(makeCard(
-      text(place.name),
-      [],
-      text(place.website_url),
-      "Visit website"
-    ));
-  });
-}
