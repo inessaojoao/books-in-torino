@@ -1,29 +1,34 @@
+# Site Data Schema
+
+The site uses two related data tables. Each reading spot can optionally link to a place through `place_id`.
+
 ```mermaid
 erDiagram
-    PLACE ||--o{ BOOK : holds_or_sells
-
-    PLACE {
-        string place_id PK
+    Places {
+        string place\_id PK
         string name
-        string place_type
+        string place\_type
         string address
-        string website_url
+        string website\_url
         boolean independent
-        boolean online_sales
-        string source_url
+        boolean online\_sales
+        string source\_url
+        string image\_url
+        string image\_description
+        string place\_read
     }
 
-    BOOK {
-        string book_id PK
-        string title
-        string author
-        string genre
-        string language
-        string place_id FK
-        string source_url
+    ReadingSpots {
+        string reading\_spot\_id PK
+        string place\_id FK
+        string spot\_name
+        string spot\_type
+        string indoor\_outdoor
+        string reading\_details
+        string access\_notes
+        string source\_url
+        date verified\_on
+        string verification\_status
     }
 
-    ### Breakdown of the Schema:
-* **`PLACE`**: Stores metadata for each library or bookstore, including flags like **`independent`** and **`online_sales`**.
-* **`BOOK`**: Stores book titles and metadata, linked back to a specific location via the foreign key **`place_id`**.
-* **Relationship (`||--o{`)**: One **`PLACE`** can hold or sell zero, one, or multiple **`BOOK`** records (`holds_or_sells`).
+    Places o|--o{ ReadingSpots : "associated with"

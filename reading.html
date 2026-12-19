@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torino Reads — Reading Spots</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <script defer src="app.js"></script>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html">Torino Reads</a>
+    <nav aria-label="Main navigation">
+      <a href="index.html">Home</a>
+      <a href="places.html">Places</a>
+      <a aria-current="page" href="reading.html">Reading Spots</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <h1>Places to read in Torino</h1>
+    <p>Explore libraries, bookshops, and other places with reading or study areas. Check each place’s access information before visiting.</p>
+
+    <section aria-labelledby="spots-heading">
+      <h2 id="spots-heading">Reading spots</h2>
+
+      <div class="filters">
+        <label for="reading-type-filter">Spot type
+          <select id="reading-type-filter">
+            <option value="all">All types</option>
+          </select>
+        </label>
+
+        <label for="reading-setting-filter">Setting
+          <select id="reading-setting-filter">
+            <option value="all">Indoor and outdoor</option>
+            <option value="indoor">Indoor</option>
+            <option value="outdoor">Outdoor</option>
+          </select>
+        </label>
+      </div>
+
+      <section id="reading-status" class="status" aria-live="polite">
+        Loading reading spots…
+      </section>
+
+      <section id="reading-list" class="card-grid" aria-label="Reading spots"></section>
+    </section>
+
+    <section class="panel" aria-labelledby="api-heading">
+      <h2 id="api-heading">Find a book to read</h2>
+      <p>Search Open Library for general book information. Results do not show whether a book is available at a Torino library or bookshop.</p>
+
+      <form id="api-form">
+        <label for="api-query">Search by book title or author</label>
+        <div class="search-row">
+          <input id="api-query" name="query" type="search" required>
+          <button type="submit">Search</button>
+        </div>
+      </form>
+
+      <section id="api-status" class="status" aria-live="polite"></section>
+      <section id="api-results" class="card-grid" aria-label="Open Library search results"></section>
+
+      <p class="source-note">
+        Book information and search API:
+        <a href="https://openlibrary.org/dev/docs/api/search" target="_blank" rel="noopener noreferrer">Open Library Search API</a>.
+        Check its current data-use and attribution terms before publishing.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Torino Reads — a student project.</p>
+  </footer>
+</body>
+</html>

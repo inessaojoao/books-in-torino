@@ -1,6 +1,11 @@
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSHPe8n4Svc1rw3yRrtzcbFh9XM5dzTljaO4twJLvnK92tYFOCpNPqZg6sKCvgk6c0pZYunlk41tjUg/pub?gid=0&single=true&output=csv";
+const PLACES_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSHPe8n4Svc1rw3yRrtzcbFh9XM5dzTljaO4twJLvnK92tYFOCpNPqZg6sKCvgk6c0pZYunlk41tjUg/pub?gid=0&single=true&output=csv";
 
-let allRows = [];
+const READING_SPOTS_CSV_URL =
+  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSHPe8n4Svc1rw3yRrtzcbFh9XM5dzTljaO4twJLvnK92tYFOCpNPqZg6sKCvgk6c0pZYunlk41tjUg/pub?gid=1801767722&single=true&output=csv";
+
+let places = [];
+let readingSpots = [];
 
 function text(value) {
   return String(value ?? "").trim();
@@ -13,12 +18,9 @@ function makeCard(title, lines, linkUrl, linkLabel = "Visit source", imageUrl = 
   if (imageUrl) {
     const img = document.createElement("img");
     img.src = imageUrl;
-    img.alt = imageAlt || title;
+    img.alt = imageAlt || "";
     img.loading = "lazy";
-    img.onerror = function () {
-      this.onerror = null;
-      this.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Biblioteca_Reale_Torino_-_Salone.jpg/640px-Biblioteca_Reale_Torino_-_Salone.jpg";
-    };
+    img.onerror = () => img.remove();
     article.append(img);
   }
 
@@ -45,34 +47,34 @@ function makeCard(title, lines, linkUrl, linkLabel = "Visit source", imageUrl = 
   return article;
 }
 
-async function loadCsv() {
-  const status = document.querySelector("#places-status, #books-status");
+async function fetchCsv(url) {
+  const csvUrl = new URL(url);
+  csvUrl.searchParams.set("t", Date.now());
+
+  const response = await fetch(csvUrl);
+  if (!response.ok) throw new Error("CSV request failed");
+
+  const csvText = await response.text();
+  const result = Papa.parse(csvText, {
+    header: true,
+    skipEmptyLines: true
+  });
+
+  if (result.errors.length) throw new Error("CSV could not be read");
+  return result.data;
+}
+
+async function loadPlaces() {
+  const status = document.querySelector("#places-status");
   if (!status) return;
 
-  if (CSV_URL.includes("PASTE_YOUR")) {
-    status.textContent = "Add your published Google Sheet CSV URL in app.js to load the project data.";
-    return;
-  }
+  status.textContent = "Loading places…";
 
   try {
-    const response = await fetch(`${CSV_URL}&t=${Date.now()}`);
-    if (!response.ok) throw new Error("CSV request failed");
-
-    const csvText = await response.text();
-    const result = Papa.parse(csvText, {
-      header: true,
-      skipEmptyLines: true
-    });
-
-    if (result.errors.length) throw new Error("CSV could not be read");
-    allRows = result.data;
-
+    places = await fetchCsv(PLACES_CSV_URL);
     renderPlaces();
-    renderBooks();
   } catch {
-    document.querySelectorAll("#places-status, #books-status").forEach((el) => {
-      if (el) el.textContent = "The project data could not load. Please try again later.";
-    });
+    status.textContent = "The places data could not load. Please try again later.";
   }
 }
 
@@ -82,81 +84,145 @@ function renderPlaces() {
   if (!list || !status) return;
 
   const filter = document.querySelector("#place-filter")?.value || "all";
-  const places = allRows.filter((row) =>
-    text(row.place_id) && text(row.name) &&
-    (filter === "all" || text(row.place_type).toLowerCase() === filter)
+  const filteredPlaces = places.filter((place) =>
+    text(place.place_id) &&
+    text(place.name) &&
+    (filter === "all" || text(place.place_type).toLowerCase() === filter)
   );
 
   list.replaceChildren();
 
-  if (!places.length) {
-    status.textContent = "No places match this filter.";
+  if (!filteredPlaces.length) {
+    status.textContent = places.length
+      ? "No places match this filter."
+      : "No place records are available yet.";
     return;
   }
 
-  status.textContent = `${places.length} place(s) shown.`;
+  status.textContent = `${filteredPlaces.length} place(s) shown.`;
 
-places.forEach((place) => {
-  list.append(makeCard(
-    text(place.name),
-    [],
-    text(place.website_url),
-    "Visit website",
-    text(place.image_url),
-    text(place.image_description)
-  ));
-});
+  filteredPlaces.forEach((place) => {
+    list.append(makeCard(
+      text(place.name),
+      [],
+      text(place.website_url),
+      "Visit website",
+      text(place.image_url),
+      text(place.image_description)
+    ));
+  });
+}
+
+async function loadReadingSpots() {
+  const status = document.querySelector("#reading-status");
+  if (!status) return;
+
+  status.textContent = "Loading reading spots…";
+
+  try {
+    // Load both sheets so each reading spot can be matched to its place.
+    const [placeRows, readingRows] = await Promise.all([
+      fetchCsv(PLACES_CSV_URL),
+      fetchCsv(READING_SPOTS_CSV_URL)
+    ]);
+
+    places = placeRows;
+    readingSpots = readingRows;
+    renderReadingSpots();
+  } catch {
+    status.textContent = "Reading spots could not load. Please try again later.";
+  }
+}
+
+function renderReadingSpots() {
+  const list = document.querySelector("#reading-list");
+  const status = document.querySelector("#reading-status");
+  if (!list || !status) return;
+
+  const typeFilter = document.querySelector("#reading-type-filter")?.value || "all";
+  const settingFilter = document.querySelector("#reading-setting-filter")?.value || "all";
+
+  const validSpots = readingSpots.filter((spot) =>
+    text(spot.reading_spot_id) && text(spot.place_id)
+  );
+
+  fillFilter(
+    document.querySelector("#reading-type-filter"),
+    validSpots.map((spot) => text(spot.spot_type))
+  );
+
+  const currentType = document.querySelector("#reading-type-filter")?.value || "all";
+
+  const filteredSpots = validSpots.filter((spot) => {
+    const typeMatches =
+      currentType === "all" || text(spot.spot_type) === currentType;
+
+    const setting = text(spot.indoor_outdoor).toLowerCase();
+    const settingMatches =
+      settingFilter === "all" || setting === settingFilter;
+
+    return typeMatches && settingMatches;
+  });
+
+  list.replaceChildren();
+
+  if (!filteredSpots.length) {
+    status.textContent = readingSpots.length
+      ? "No reading spots match these filters."
+      : "No reading spots are listed yet.";
+    return;
+  }
+
+  const placesById = new Map(
+    places.map((place) => [text(place.place_id), place])
+  );
+
+  status.textContent = `${filteredSpots.length} reading spot(s) shown.`;
+
+  filteredSpots.forEach((spot) => {
+    const place = placesById.get(text(spot.place_id));
+    const title = [
+      text(spot.spot_name) || text(spot.spot_type) || "Reading spot",
+      place ? text(place.name) : ""
+    ].filter(Boolean).join(" — ");
+
+    const details = [
+      spot.spot_type ? `Type: ${text(spot.spot_type)}` : "",
+      spot.indoor_outdoor ? `Setting: ${text(spot.indoor_outdoor)}` : "",
+      place?.address ? `Address: ${text(place.address)}` : "",
+      spot.reading_details ? text(spot.reading_details) : "",
+      spot.access_notes ? `Access: ${text(spot.access_notes)}` : "",
+      spot.verification_status
+        ? `Information status: ${text(spot.verification_status)}`
+        : ""
+    ];
+
+    const sourceUrl = text(spot.source_url) || text(place?.source_url);
+
+    list.append(makeCard(
+      title,
+      details,
+      sourceUrl,
+      "Visit information source",
+      text(place?.image_url),
+      text(place?.image_description)
+    ));
+  });
 }
 
 function fillFilter(select, values) {
   if (!select) return;
-  const previous = select.value;
-  select.replaceChildren(new Option("All", "all"));
 
-  [...new Set(values.filter(Boolean))].sort().forEach((value) => {
-    select.add(new Option(value, value));
-  });
+  const previous = select.value;
+  select.replaceChildren(new Option("All types", "all"));
+
+  [...new Set(values.filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b))
+    .forEach((value) => select.add(new Option(value, value)));
 
   if ([...select.options].some((option) => option.value === previous)) {
     select.value = previous;
   }
-}
-
-function renderBooks() {
-  const list = document.querySelector("#books-list");
-  const status = document.querySelector("#books-status");
-  if (!list || !status) return;
-
-  const books = allRows.filter((row) => text(row.book_id) && text(row.title));
-  fillFilter(document.querySelector("#genre-filter"), books.map((book) => text(book.genre)));
-  fillFilter(document.querySelector("#language-filter"), books.map((book) => text(book.language)));
-
-  const genre = document.querySelector("#genre-filter")?.value || "all";
-  const language = document.querySelector("#language-filter")?.value || "all";
-
-  const filtered = books.filter((book) =>
-    (genre === "all" || text(book.genre) === genre) &&
-    (language === "all" || text(book.language) === language)
-  );
-
-  list.replaceChildren();
-
-  if (!filtered.length) {
-    status.textContent = books.length ? "No books match these filters." : "No book records are available yet.";
-    return;
-  }
-
-  status.textContent = `${filtered.length} book(s) shown.`;
-
-  filtered.forEach((book) => {
-    const details = [
-      book.author ? `Author: ${text(book.author)}` : "",
-      book.genre ? `Genre: ${text(book.genre)}` : "",
-      book.language ? `Language: ${text(book.language)}` : "",
-      book.place_name ? `Place: ${text(book.place_name)}` : ""
-    ];
-    list.append(makeCard(text(book.title), details, text(book.source_url), "Book source"));
-  });
 }
 
 async function searchOpenLibrary(event) {
@@ -165,8 +231,9 @@ async function searchOpenLibrary(event) {
   const input = document.querySelector("#api-query");
   const status = document.querySelector("#api-status");
   const results = document.querySelector("#api-results");
-  const query = text(input.value);
+  if (!input || !status || !results) return;
 
+  const query = text(input.value);
   results.replaceChildren();
   status.textContent = "Searching…";
 
@@ -191,22 +258,42 @@ async function searchOpenLibrary(event) {
     status.textContent = `${books.length} result(s) from Open Library.`;
 
     books.forEach((book) => {
-      const authors = Array.isArray(book.author_name) ? book.author_name.join(", ") : "";
-      const lines = [
+      const authors = Array.isArray(book.author_name)
+        ? book.author_name.join(", ")
+        : "";
+
+      const details = [
         authors ? `Author: ${authors}` : "",
-        book.first_publish_year ? `First published: ${book.first_publish_year}` : ""
+        book.first_publish_year
+          ? `First published: ${book.first_publish_year}`
+          : ""
       ];
+
       const url = book.key ? `https://openlibrary.org${book.key}` : "";
-      results.append(makeCard(book.title, lines, url, "View on Open Library"));
+
+      results.append(makeCard(
+        book.title,
+        details,
+        url,
+        "View on Open Library"
+      ));
     });
   } catch {
-    status.textContent = "Open Library search is unavailable right now. The rest of the page still works.";
+    status.textContent =
+      "Open Library search is unavailable right now. The rest of the page still works.";
   }
 }
 
 document.querySelector("#place-filter")?.addEventListener("change", renderPlaces);
-document.querySelector("#genre-filter")?.addEventListener("change", renderBooks);
-document.querySelector("#language-filter")?.addEventListener("change", renderBooks);
+document.querySelector("#reading-type-filter")?.addEventListener("change", renderReadingSpots);
+document.querySelector("#reading-setting-filter")?.addEventListener("change", renderReadingSpots);
 document.querySelector("#api-form")?.addEventListener("submit", searchOpenLibrary);
 
-loadCsv();
+// Load only the data needed by the page currently open.
+if (document.querySelector("#places-list")) {
+  loadPlaces();
+}
+
+if (document.querySelector("#reading-list")) {
+  loadReadingSpots();
+}
