@@ -33,3 +33,14 @@ Note: After talking to the teacher I understood that having a books page where t
 Ai chat: I wanted to organize my data in two different tables, a place one exactly like I already have it and a reading spot that can be intertwined with the places table. since I have place_id	name	place_type	address	website_url	independent	online_sales	source_url	image_url	image_description	place_read already on the pages google sheet, how should I organize the tab reading_spot and intertwine it with the places table?
 
 Thank you, that's perfect. How can I update my html now? I want the same structure but I need to change the past html that was set on the books page. So now I need to change my html page for the reading places. You can keep the API by using it to add a section for “Find a book to read” feature.
+
+##Sessione 5
+Note: With guidance from the teacher, I joined the two google sheet tables. I had some trouble changing the filters in the places page to add a reading spot tab (so the user can filter the places by libraries/bookshops/reading spot) because some mismatches between the html and the app.js. 
+
+Ai chat: I changed my google sheets, so now I have only one table with this information: place_id	name	place_type	address	website_url	independent	online_sales	source_url	image_url	image_description	place_read	spot_type. Can you help me create the mermaid scheme for this google sheet?
+
+Now I need to change my code because I changed the tables. I want the information to appear like this: in the page named places, I want it to appear the images of the libraries/bookshop, the website url and their name just like its now ,but in the filters part I want the people to be able to filter it by bookshop, library and if it has reading spots or not (spot_type in the google sheet). In the reading spots page, I want it to appear the images of the libraries/bookshop, the website url and their name only, just like in places page. Here is my app.js
+
+The Has reading spot filter is not filtering. I think it's because the name in the google sheets is different from what I have in the code. Here is the google sheets first line:
+
+Now no filter works in the places page, but also the reading spots page has a weird grid, it changed and it looks like its made for phones and not for computers screen. Here is my places.html, reading.html and app.js

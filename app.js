@@ -1,24 +1,25 @@
 const PLACES_CSV_URL =
   "https://docs.google.com/spreadsheets/d/e/2PACX-1vSHPe8n4Svc1rw3yRrtzcbFh9XM5dzTljaO4twJLvnK92tYFOCpNPqZg6sKCvgk6c0pZYunlk41tjUg/pub?gid=0&single=true&output=csv";
 
-const READING_SPOTS_CSV_URL =
-  "https://docs.google.com/spreadsheets/d/e/2PACX-1vSHPe8n4Svc1rw3yRrtzcbFh9XM5dzTljaO4twJLvnK92tYFOCpNPqZg6sKCvgk6c0pZYunlk41tjUg/pub?gid=1801767722&single=true&output=csv";
-
 let places = [];
-let readingSpots = [];
 
 function text(value) {
   return String(value ?? "").trim();
 }
 
-function makeCard(title, lines, linkUrl, linkLabel = "Visit source", imageUrl = "", imageAlt = "") {
+function hasReadingSpot(place) {
+  const spotType = text(place.spot_type).toLowerCase();
+  return Boolean(spotType) && !["none", "no", "false", "n/a", "-"].includes(spotType);
+}
+
+function makeCard(title, lines, linkUrl, linkLabel = "Visit website", imageUrl = "", imageAlt = "") {
   const article = document.createElement("article");
   article.className = "card";
 
   if (imageUrl) {
     const img = document.createElement("img");
     img.src = imageUrl;
-    img.alt = imageAlt || "";
+    img.alt = imageAlt || title || "";
     img.loading = "lazy";
     img.onerror = () => img.remove();
     article.append(img);
@@ -57,7 +58,8 @@ async function fetchCsv(url) {
   const csvText = await response.text();
   const result = Papa.parse(csvText, {
     header: true,
-    skipEmptyLines: true
+    skipEmptyLines: true,
+    transformHeader: (header) => header.trim()
   });
 
   if (result.errors.length) throw new Error("CSV could not be read");
@@ -84,11 +86,14 @@ function renderPlaces() {
   if (!list || !status) return;
 
   const filter = document.querySelector("#place-filter")?.value || "all";
-  const filteredPlaces = places.filter((place) =>
-    text(place.place_id) &&
-    text(place.name) &&
-    (filter === "all" || text(place.place_type).toLowerCase() === filter)
-  );
+
+  const filteredPlaces = places.filter((place) => {
+    if (!text(place.place_id) || !text(place.name)) return false;
+
+    const kind = text(place.place_type).toLowerCase();
+    if (filter === "library" || filter === "bookshop") return kind === filter;
+    return true;
+  });
 
   list.replaceChildren();
 
@@ -113,6 +118,24 @@ function renderPlaces() {
   });
 }
 
+document.querySelector("#place-filter")?.addEventListener("change", renderPlaces);
+document.querySelector("#spot-filter")?.addEventListener("change", renderPlaces);
+
+function fillFilter(select, values, defaultLabel = "All types") {
+  if (!select) return;
+
+  const previous = select.value;
+  select.replaceChildren(new Option(defaultLabel, "all"));
+
+  [...new Set(values.filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b))
+    .forEach((value) => select.add(new Option(value, value)));
+
+  if ([...select.options].some((option) => option.value === previous)) {
+    select.value = previous;
+  }
+}
+
 async function loadReadingSpots() {
   const status = document.querySelector("#reading-status");
   if (!status) return;
@@ -120,14 +143,7 @@ async function loadReadingSpots() {
   status.textContent = "Loading reading spots…";
 
   try {
-    // Load both sheets so each reading spot can be matched to its place.
-    const [placeRows, readingRows] = await Promise.all([
-      fetchCsv(PLACES_CSV_URL),
-      fetchCsv(READING_SPOTS_CSV_URL)
-    ]);
-
-    places = placeRows;
-    readingSpots = readingRows;
+    places = await fetchCsv(PLACES_CSV_URL);
     renderReadingSpots();
   } catch {
     status.textContent = "Reading spots could not load. Please try again later.";
@@ -139,90 +155,44 @@ function renderReadingSpots() {
   const status = document.querySelector("#reading-status");
   if (!list || !status) return;
 
-  const typeFilter = document.querySelector("#reading-type-filter")?.value || "all";
-  const settingFilter = document.querySelector("#reading-setting-filter")?.value || "all";
-
-  const validSpots = readingSpots.filter((spot) =>
-    text(spot.reading_spot_id) && text(spot.place_id)
+  const spotCandidates = places.filter((place) =>
+    text(place.place_id) && text(place.name) && hasReadingSpot(place)
   );
 
+  const typeSelect = document.querySelector("#reading-type-filter");
   fillFilter(
-    document.querySelector("#reading-type-filter"),
-    validSpots.map((spot) => text(spot.spot_type))
+    typeSelect,
+    spotCandidates.map((place) => text(place.spot_type)),
+    "All spot types"
   );
 
-  const currentType = document.querySelector("#reading-type-filter")?.value || "all";
+  const typeFilter = typeSelect?.value || "all";
 
-  const filteredSpots = validSpots.filter((spot) => {
-    const typeMatches =
-      currentType === "all" || text(spot.spot_type) === currentType;
-
-    const setting = text(spot.indoor_outdoor).toLowerCase();
-    const settingMatches =
-      settingFilter === "all" || setting === settingFilter;
-
-    return typeMatches && settingMatches;
-  });
+  const filteredSpots = spotCandidates.filter((place) =>
+  typeFilter === "all" || text(place.spot_type) === typeFilter
+);
 
   list.replaceChildren();
 
   if (!filteredSpots.length) {
-    status.textContent = readingSpots.length
+    status.textContent = spotCandidates.length
       ? "No reading spots match these filters."
       : "No reading spots are listed yet.";
     return;
   }
 
-  const placesById = new Map(
-    places.map((place) => [text(place.place_id), place])
-  );
-
   status.textContent = `${filteredSpots.length} reading spot(s) shown.`;
 
-  filteredSpots.forEach((spot) => {
-    const place = placesById.get(text(spot.place_id));
-    const title = [
-      text(spot.spot_name) || text(spot.spot_type) || "Reading spot",
-      place ? text(place.name) : ""
-    ].filter(Boolean).join(" — ");
-
-    const details = [
-      spot.spot_type ? `Type: ${text(spot.spot_type)}` : "",
-      spot.indoor_outdoor ? `Setting: ${text(spot.indoor_outdoor)}` : "",
-      place?.address ? `Address: ${text(place.address)}` : "",
-      spot.reading_details ? text(spot.reading_details) : "",
-      spot.access_notes ? `Access: ${text(spot.access_notes)}` : "",
-      spot.verification_status
-        ? `Information status: ${text(spot.verification_status)}`
-        : ""
-    ];
-
-    const sourceUrl = text(spot.source_url) || text(place?.source_url);
-
+  filteredSpots.forEach((place) => {
     list.append(makeCard(
-      title,
-      details,
-      sourceUrl,
-      "Visit information source",
-      text(place?.image_url),
-      text(place?.image_description)
+      text(place.name),
+      [],
+      text(place.website_url),
+      "Visit website",
+      text(place.image_url),
+      text(place.image_description)
     ));
   });
-}
-
-function fillFilter(select, values) {
-  if (!select) return;
-
-  const previous = select.value;
-  select.replaceChildren(new Option("All types", "all"));
-
-  [...new Set(values.filter(Boolean))]
-    .sort((a, b) => a.localeCompare(b))
-    .forEach((value) => select.add(new Option(value, value)));
-
-  if ([...select.options].some((option) => option.value === previous)) {
-    select.value = previous;
-  }
 }
 
 async function searchOpenLibrary(event) {
@@ -286,10 +256,8 @@ async function searchOpenLibrary(event) {
 
 document.querySelector("#place-filter")?.addEventListener("change", renderPlaces);
 document.querySelector("#reading-type-filter")?.addEventListener("change", renderReadingSpots);
-document.querySelector("#reading-setting-filter")?.addEventListener("change", renderReadingSpots);
 document.querySelector("#api-form")?.addEventListener("submit", searchOpenLibrary);
 
-// Load only the data needed by the page currently open.
 if (document.querySelector("#places-list")) {
   loadPlaces();
 }
