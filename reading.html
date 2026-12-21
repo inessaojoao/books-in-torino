@@ -21,6 +21,7 @@
       <a href="index.html">Home</a>
       <a href="places.html">Places</a>
       <a aria-current="page" href="reading.html">Reading Spots</a>
+      <a href="book.html">Find your next read</a>
     </nav>
   </header>
 
@@ -44,28 +45,6 @@
       </section>
 
       <section id="reading-list" class="card-grid" aria-label="Reading spots"></section>
-    </section>
-
-    <section class="panel" aria-labelledby="api-heading">
-      <h2 id="api-heading">Find a book to read</h2>
-      <p>Search Open Library for general book information. Results do not show whether a book is available at a Torino library or bookshop.</p>
-
-      <form id="api-form">
-        <label for="api-query">Search by book title or author</label>
-        <div class="search-row">
-          <input id="api-query" name="query" type="search" required>
-          <button type="submit">Search</button>
-        </div>
-      </form>
-
-      <section id="api-status" class="status" aria-live="polite"></section>
-      <section id="api-results" class="card-grid" aria-label="Open Library search results"></section>
-
-      <p class="source-note">
-        Book information and search API:
-        <a href="https://openlibrary.org/dev/docs/api/search" target="_blank" rel="noopener noreferrer">Open Library Search API</a>.
-        Check its current data-use and attribution terms before publishing.
-      </p>
     </section>
   </main>
 

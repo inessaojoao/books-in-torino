@@ -3,34 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Torino Reads — Home</title>
+  <title>Torino Reads</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="index.html">Torino Reads</a>
-    <nav aria-label="Main navigation">
-      <a aria-current="page" href="index.html">Home</a>
-      <a href="places.html">Places</a>
-      <a href="reading.html">Reading Spots</a>
-    </nav>
-  </header>
 
-  <main class="page">
-    <section class="hero">
-      <p class="eyebrow">A reader’s guide to the city</p>
-      <h1>Find your next read in Torino</h1>
-      <p>Explore local libraries and bookshops, and discover the books they hold or sell.</p>
-      <a class="button" href="places.html">Explore places</a>
-    </section>
+<body class="home-page">
+  <section class="hero" aria-label="Welcome to Torino Reads">
+    <header class="site-header hero-header">
+      <a class="brand" href="index.html">Torino Reads</a>
 
-    <section class="panel">
-      <h2>What is this project about?</h2>
-      <p>This project was created to help readers discover and explore bookshops in Torino. This is your best guide to navigate around the city, buying books and enjoying them in a pretty location. 
-        You can browse places by type, learn whether a bookshop is independent or part of a chain, and explore books by genre and language.</p>
-    </section>
+      <nav class="main-nav" aria-label="Main navigation">
+        <div class="nav-item">
+          <a href="index.html">Home</a>
+          <div class="mega-menu" role="region" aria-label="Home menu">
+            <div class="mega-menu-inner">
+              <img class="mega-preview" src="images/girl_reading.jpg" alt="Bookshelves and reading space in Torino">
+              <div class="mega-col">
+                <p class="mega-heading">Guide</p>
+                <a href="#about">About the project</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="places.html">Places</a>
+          <div class="mega-menu" role="region" aria-label="Places menu">
+            <div class="mega-menu-inner">
+              <img class="mega-preview" src="images/bookshop.jpg" alt="Torino bookshops and libraries">
+              <div class="mega-col">
+                <p class="mega-heading">Catalog</p>
+                <a href="places.html">All libraries &amp; bookshops</a>
+                <a href="places.html">Independent spaces</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="reading.html">Reading Spots</a>
+          <div class="mega-menu" role="region" aria-label="Reading Spots menu">
+            <div class="mega-menu-inner">
+              <img class="mega-preview" src="images/park.jpg" alt="Quiet reading corners in Torino">
+              <div class="mega-col">
+                <p class="mega-heading">Explore</p>
+                <a href="reading.html">Curated reading spots</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nav-item">
+          <a href="book.html">Find your next read</a>
+          <div class="mega-menu" role="region" aria-label="Find your next read menu">
+            <div class="mega-menu-inner">
+              <img class="mega-preview" src="images/books.jpg" alt="Quiet reading corners in Torino">
+              <div class="mega-col">
+                <p class="mega-heading">Explore</p>
+                <a href="book.html">Explore a fun way to find your next read</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <div class="hero-content">
+      <h1 class="hero-title">Torino Reads</h1>
+    </div>
+  </section>
+
+  <main id="about" class="page">
+    <p>When coming to a new country alone, it’s hard to adapt to a new life. For me, the best way to overcome this is to explore—finding a new favorite bookstore, a quiet spot to read, or a book to browse.</p>
   </main>
 
-  <footer><p>Torino Reads — a student project.</p></footer>
+  <footer>
+    <p>Torino Reads — a student project.</p>
+  </footer>
 </body>
 </html>
