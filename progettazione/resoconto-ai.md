@@ -46,6 +46,13 @@ The Has reading spot filter is not filtering. I think it's because the name in t
 Now no filter works in the places page, but also the reading spots page has a weird grid, it changed and it looks like its made for phones and not for computers screen. Here is my places.html, reading.html and app.js
 
 ##Sessione 6
-Note: I figured out I wanted to add another page with my "Find your next read" tab because it was confusing to have it in the "reading spots" tab. So I added a new page (books.html). After finishing the data part and organization part of the website, I started changing the visual part of it. I search for a lot of inspiration in other websites so I had a good idea of what I wanted to do with my website. 
+Note: I figured out I wanted to add another page with my "Find your next read" tab because it was confusing to have it in the "reading spots" tab. So I added a new page (books.html). After finishing the data part and organization part of the website, I started changing the visual part of it. I started by the home screen.
 
 AI chat: The images are not appearing although I already changed the url to images I actually have on my computer and on the VScode file. Here is my CSS and index.html 
+
+In the home page, after the big photo that occupies the whole screen, when I slide down there is a verrryyy big space with nothing there. How can I fix it? Here is my index.html and my Css
+
+##Sessione 7
+Note: For the rest part of the site, I was a little lost in what to do. That way, I search for a lot of inspiration in other websites so I thought I had a good idea of what I wanted to do, but as soon as I started working, I just kept changing everything over and over again. 
+
+AI chat: For my places page, I wanted to change the visual part a little. Instead of a blue header, I would like the header to be the same color as the background so it blends well, just like the second screenshot attached. The titles should have this color 274c77 instead of white so they can be seen well. For the part where the places appear, I would like the data to be in a big blue rectangle (use the color of the header that is in the site right now), just like the first screenshot attached. The cards with all the places are inside a white rectangle, but I wanted them to be the same color as the background (blue) Also, the footer should have the same blue color. I also wanted the filter of the places inside the blue rectangle. And in the beje part, can you make the title bigger and on the left side and the text justified to the right side. Also, instead of the little blue underline when I hover over the names of the site pages, can you make them italic when I hover over them instead?

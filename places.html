@@ -12,7 +12,7 @@
   <script defer src="app.js"></script>
 </head>
 
-<body>
+<body class="inner-page places-page">
   <header class="site-header">
     <a class="brand" href="index.html">Torino Reads</a>
     <nav aria-label="Main navigation">
@@ -23,20 +23,27 @@
     </nav>
   </header>
 
-  <main class="page">
-    <h1>Libraries and bookshops</h1>
-    <p>Here you can search for libraries/bookshops. Use the filter to narrow the list by type of place.</p>
-
-    <label for="place-filter">Show</label>
-    <select id="place-filter">
-      <option value="all">All places</option>
-      <option value="library">Libraries</option>
-      <option value="bookshop">Bookshops</option>
-    </select>
-
-    <section id="places-status" class="status" aria-live="polite">Loading places…</section>
-    <section id="places-list" class="card-grid" aria-label="Places"></section>
+  <main class="page-intro">
+    <h1 class="page-title">Libraries and bookshops</h1>
+    <p>In this page you can find a catalog of all the libraries and bookshops open to the public in Torino. The list includes not only multiple locations of big chains but also small independent spaces. Each entry includes the name of the library/bookshop, an image of it and the link to the official website (if available). You can use the filter to narrow the list by type of place.</p>
   </main>
+
+  <section class="page-band" aria-label="Places list">
+    <div class="page-band-inner">
+      <div class="band-filter">
+        <label for="place-filter">Show</label>
+        <select id="place-filter">
+          <option value="all">All places</option>
+          <option value="library">Libraries</option>
+          <option value="bookshop">Bookshops</option>
+          <option value="with-spot">Reading spot</option>
+        </select>
+      </div>
+
+      <section id="places-status" class="status" aria-live="polite">Loading places…</section>
+      <section id="places-list" class="card-grid" aria-label="Places"></section>
+    </div>
+  </section>
 
   <footer><p>Torino Reads — a student project.</p></footer>
 </body>

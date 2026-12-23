@@ -4,17 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Torino Reads — Reading Spots</title>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-
   <link rel="stylesheet" href="style.css">
   <script defer src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script defer src="app.js"></script>
 </head>
 
-<body>
+<body class="inner-page reading-page">
   <header class="site-header">
     <a class="brand" href="index.html">Torino Reads</a>
     <nav aria-label="Main navigation">
@@ -25,19 +23,20 @@
     </nav>
   </header>
 
-  <main class="page">
+  <main class="page-intro">
     <h1>Places to read in Torino</h1>
-    <p>Here you can find reading spots in Torino.</p>
+    <p>Here you can find curated reading spots across Torino—from quiet libraries to cozy cafés and parks where you can sit down with a book.</p>
+  </main>
 
-    <section aria-labelledby="spots-heading">
-      <h2 id="spots-heading">Reading spots</h2>
+  <section class="page-band" aria-labelledby="spots-heading">
+    <div class="page-band-inner">
+      <h2 id="spots-heading" class="sr-only">Reading spots</h2>
 
-      <div class="filters">
-        <label for="reading-type-filter">Spot type
-          <select id="reading-type-filter">
-            <option value="all">All types</option>
-          </select>
-        </label>
+      <div class="band-filter">
+        <label for="reading-type-filter">Spot type</label>
+        <select id="reading-type-filter">
+          <option value="all">All types</option>
+        </select>
       </div>
 
       <section id="reading-status" class="status" aria-live="polite">
@@ -45,8 +44,8 @@
       </section>
 
       <section id="reading-list" class="card-grid" aria-label="Reading spots"></section>
-    </section>
-  </main>
+    </div>
+  </section>
 
   <footer>
     <p>Torino Reads — a student project.</p>
